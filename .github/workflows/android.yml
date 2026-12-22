@@ -15,37 +15,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract MANIK project
-        run: |
-          ZIP_FILE="./MKVIP_MultiAccount_Nova_Design.zip"
-
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "MANIK project ZIP not found"
-            exit 1
-          fi
-
-          mkdir -p extracted
-          unzip -q "$ZIP_FILE" -d extracted
-
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -print -quit)")
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Gradle project not found"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Extract MANIK ZIP
+        run: |
+          ZIP_FILE="MANIK_MultiAccount_Browser.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "MANIK ZIP not found!"
+            ls -la
+            exit 1
+          fi
+
+          mkdir extracted
+          unzip -q "$ZIP_FILE" -d extracted
+
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -print -quit)")
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found!"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
+      - name: Install SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
